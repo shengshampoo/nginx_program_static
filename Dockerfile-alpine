@@ -34,4 +34,8 @@ RUN bash ./build-static-lib.sh
 ENV XZ_OPT=-e9
 COPY build-static-nginx.sh build-static-nginx.sh
 RUN chmod +x ./build-static-nginx.sh
-RUN bash ./build-static-nginx.sh
+RUN bash ./build-static-nginx.sh  || \
+    (echo "::group::config.log errors" && \
+     grep -iE -C 25 "error:|fatal|cannot find|configure: error" /tmp/workspace2/nginx/config.log; \
+     echo "::endgroup::"; \
+     exit 1)
